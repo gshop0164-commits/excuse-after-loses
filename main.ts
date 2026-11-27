@@ -12,7 +12,7 @@
 // fix line, checks the gate itself (one line, 1-200 characters, not only
 // whitespace) and writes it, with no trailing newline, to /output/entry.txt.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // The excuse, as a three-part status report.
 const status = "Post-mortem:";
@@ -30,4 +30,10 @@ if (bad) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", line, "utf8");
+// Read the file back and confirm the gate still holds on what was written,
+// so a partial or mangled write cannot pass silently.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== line) {
+  throw new Error("round-trip check failed: entry.txt does not match the entry");
+}
 console.log(`wrote ${line.length} characters to /output/entry.txt`);
